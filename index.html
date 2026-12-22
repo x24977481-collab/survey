@@ -279,7 +279,12 @@ async function camShoot(){const v=$('camV');if(!v.videoWidth||!camId)return;cons
   if(autoSave)saveOne(camId,ph,blob)}
 async function saveOne(id,ph,blob){const x=C(id);const site=S.sites.find(s=>s.id===x.site);blob=blob||await getPhoto(ph.id);const i=x.photos.findIndex(p=>p.id===ph.id);const d=new Date(ph.t);
   try{await DL.save({filename:`${safe(site?.name)}_${safe(label(x))}_${String(i+1).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.jpg`,data:blob});ph.saved=true;save()}catch(e){}}
-function locate(x){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{if(x.lat)return;x.lat=p.coords.latitude.toFixed(6);x.lng=p.coords.longitude.toFixed(6);save();toast('已記下目前座標')},()=>{},{enableHighAccuracy:true,timeout:15000})}
+function getPos(ok,quiet){
+  if(!window.isSecureContext||!navigator.geolocation){if(!quiet)toast('這個瀏覽器不能定位');return}
+  if(!quiet)toast('定位中…（第一次會問位置權限，按允許）');
+  const fail=e=>{if(quiet)return;const m={1:'位置權限被拒絕：到 Chrome 設定 → 網站設定 → 位置，允許這個網站',2:'抓不到位置：請打開手機的「定位/GPS」',3:'定位逾時：到戶外或窗邊再試一次'};toast(m[e&&e.code]||'定位失敗')};
+  navigator.geolocation.getCurrentPosition(ok,e=>{if(e&&e.code===1)return fail(e);navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:120000})},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
+function locate(x){getPos(p=>{if(x.lat)return;x.lat=p.coords.latitude.toFixed(6);x.lng=p.coords.longitude.toFixed(6);save();toast('已記下目前座標')},true)}
 function openMore(id){const x=C(id);sheetCtx={type:'more',id};const ps=x.photos||[];
   openSheet(`<h2>📷 已存 ${ps.length} 張</h2><p class="sub">${esc(label(x))}</p><div class="ph">${ps.slice(-8).map(p=>`<button data-ph="${p.id}"><img data-p="${p.id}" alt=""></button>`).join('')}</div>
   <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="autoSave" ${autoSave?'checked':''} style="width:22px;min-height:22px"> 每拍一張就存到手機</label><button class="camb" data-act="shot">再拍一張</button><div class="acts"><button data-act="gallery">🖼 從相簿加</button><button data-act="detail">打開這格</button><button class="pri" data-act="close">完成</button></div>`)}
@@ -365,7 +370,7 @@ const sheet=$('sheet');let sheetCtx=null;
 function openSheet(html,keep){const st=sheet.scrollTop;sheet.innerHTML=html;$('ov').classList.remove('hide');sheet.scrollTop=keep?st:0;fillThumbs(sheet)}
 function closeSheet(){$('ov').classList.add('hide');sheet.innerHTML='';sheetCtx=null;render()}
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
-let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2400)}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),m.length>20?5000:2400)}
 
 function pickerHTML(cats,title){
   const cu=k=>(S.custom&&S.custom[k])||[];
@@ -506,7 +511,7 @@ sheet.addEventListener('click',async e=>{
   if(a==='renSite2')siteSheet(true);
   if(a==='export')exportAll();
   if(a==='zip')zipSite();
-  if(a==='here'){const x=C(c.id);if(!navigator.geolocation)return toast('這支手機不能定位');toast('定位中…');navigator.geolocation.getCurrentPosition(p=>{snap();x.lat=p.coords.latitude.toFixed(6);x.lng=p.coords.longitude.toFixed(6);commit();openCell(x.id);toast('座標已填')},()=>toast('定位失敗，請允許位置權限'),{enableHighAccuracy:true,timeout:15000})}
+  if(a==='here'){const x=C(c.id);getPos(p=>{snap();x.lat=p.coords.latitude.toFixed(6);x.lng=p.coords.longitude.toFixed(6);x.acc=Math.round(p.coords.accuracy);commit();openCell(x.id);toast('座標已填（誤差約 '+x.acc+' 公尺）')})}
   if(a==='copyTxt'){try{await navigator.clipboard.writeText(summary());toast('已複製')}catch(err){toast('無法複製，請長按下面文字')}}
   if(a==='import'){$('impIn').value='';$('impIn').click()}
   if(a==='pending'){closeSheet();runPending()}
