@@ -29,7 +29,8 @@ h1,h2,h3{font-family:"Inter Tight","Noto Sans TC",sans-serif;line-height:1.1;mar
 <style>
 header{background:var(--g);color:#fff;padding:12px 12px 0;position:sticky;top:0;z-index:5}
 header .row{display:flex;gap:8px;align-items:center;max-width:1000px;margin:auto}
-header h1{font-size:19px;flex:none;color:var(--lime)}
+header h1{font-size:19px;flex:none;color:var(--lime);display:flex;flex-direction:column;line-height:1.05}
+header h1 .ver{font:600 11px/1.2 "Inter Tight",sans-serif;color:#9fd3c4;margin-top:2px}
 header select{background:#0b5a4e;color:#fff;border-color:#1f6f62}
 header .sitebtn{flex:1;background:#0b5a4e;color:#fff;text-align:left;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #1f6f62}
 header .iconb{background:#0b5a4e;color:#fff;flex:none;padding:0 12px}
@@ -39,7 +40,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
 </style>
 <header>
   <div class="row">
-    <h1>電力場勘</h1>
+    <h1>電力場勘<small class="ver">v6</small></h1>
     <button id="site" class="sitebtn" aria-label="切換案場"></button>
     <button class="iconb" id="undo">↶ 復原</button>
     <button class="iconb" id="menuBtn" aria-label="選單">⋯</button>
@@ -580,7 +581,7 @@ $('menuBtn').onclick=()=>{sheetCtx={type:'menu'};openSheet(`<h2>選單</h2><div 
 <button data-act="copyTxt">複製文字摘要</button>
 <button data-act="import">匯入備份檔</button>
 <button data-act="close">關閉</button></div>
-<p class="sub" style="margin-top:12px">版本 2026-12-22 v5。資料存在這支手機的瀏覽器裡，離線也能用。每個案場結束記得匯出一次備份。</p>
+<p class="sub" style="margin-top:12px">版本 v6（2026-12-22）。資料存在這支手機的瀏覽器裡，離線也能用。每個案場結束記得匯出一次備份。</p>
 <pre>${esc(summary())}</pre>`)};
 
 /* ---------- summary / export ---------- */
