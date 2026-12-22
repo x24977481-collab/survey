@@ -221,7 +221,7 @@ const at=(r,c)=>siteCells().find(x=>x.r===r&&x.c===c);
 const kids=id=>siteCells().filter(x=>x.parent===id).sort((a,b)=>a.r-b.r||a.c-b.c);
 const G=()=>S.grids[S.cur]||(S.grids[S.cur]={rows:5,cols:5});
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:null};
-function inV(x,d=0){const p=x.parent&&C(x.parent);if(!p||d>200)return num(x.vSup);return outV(p,d+1)}
+function inV(x,d=0){const p=x.parent&&C(x.parent);if(!p||d>200)return num(x.vSup)??(siteCells().some(y=>y.parent===x.id)?22800:null);return outV(p,d+1)}
 function outV(x,d=0){if(x.cat==='xfmr')return num(x.vSec);return inV(x,d)}
 const fmtV=v=>v==null?'?':v>=1000?(+(v/1000).toFixed(2))+'k':v+'V';
 const fmtVL=v=>v==null?'?':v>=1000?(+(v/1000).toFixed(2))+' kV':v+' V';
